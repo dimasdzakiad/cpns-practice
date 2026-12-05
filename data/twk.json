@@ -1,0 +1,44 @@
+[
+  {
+    "id": "twk-001",
+    "subtopik": "Pancasila",
+    "pertanyaan": "Sikap yang paling mencerminkan pengamalan sila ketiga Pancasila adalah...",
+    "opsi": {
+      "A": "Mengutamakan kepentingan kelompok sendiri",
+      "B": "Menjaga persatuan meskipun berbeda suku dan agama",
+      "C": "Menghindari pergaulan dengan orang berbeda budaya",
+      "D": "Memaksakan pendapat dalam musyawarah",
+      "E": "Tidak peduli dengan masalah di lingkungan sekitar"
+    },
+    "kunci": "B",
+    "pembahasan": "Sila ketiga adalah Persatuan Indonesia. Pengamalannya adalah menempatkan persatuan bangsa di atas perbedaan. Opsi A, C, dan E bertentangan dengan semangat persatuan, sedangkan D bertentangan dengan sila keempat."
+  },
+  {
+    "id": "twk-002",
+    "subtopik": "Sejarah",
+    "pertanyaan": "Sumpah Pemuda yang berisi satu tumpah darah, satu bangsa, dan satu bahasa diikrarkan pada tanggal...",
+    "opsi": {
+      "A": "20 Mei 1908",
+      "B": "28 Oktober 1928",
+      "C": "17 Agustus 1945",
+      "D": "1 Juni 1945",
+      "E": "18 Agustus 1945"
+    },
+    "kunci": "B",
+    "pembahasan": "Sumpah Pemuda diikrarkan pada 28 Oktober 1928 dalam Kongres Pemuda II. 20 Mei 1908 adalah Hari Kebangkitan Nasional, 17 Agustus 1945 adalah Proklamasi Kemerdekaan, 1 Juni 1945 adalah lahirnya konsep Pancasila, dan 18 Agustus 1945 adalah pengesahan UUD 1945."
+  },
+  {
+    "id": "twk-003",
+    "subtopik": "UUD 1945",
+    "pertanyaan": "Ketentuan bahwa kedaulatan berada di tangan rakyat dan dilaksanakan menurut Undang-Undang Dasar tercantum dalam...",
+    "opsi": {
+      "A": "Pasal 1 ayat (1)",
+      "B": "Pasal 1 ayat (2)",
+      "C": "Pasal 1 ayat (3)",
+      "D": "Pasal 2 ayat (1)",
+      "E": "Pasal 3 ayat (1)"
+    },
+    "kunci": "B",
+    "pembahasan": "Kedaulatan rakyat diatur dalam Pasal 1 ayat (2) UUD 1945. Ayat (1) mengatur bentuk negara kesatuan berbentuk republik, dan ayat (3) menegaskan Indonesia adalah negara hukum."
+  }
+]
