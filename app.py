@@ -1,8 +1,16 @@
 import time
 
+import pandas as pd
 import streamlit as st
 import streamlit.components.v1 as components
 
+from modules.database import (
+    ambil_riwayat,
+    ambil_statistik_subtopik,
+    database_aktif,
+    hitung_streak,
+    simpan_sesi,
+)
 from modules.loader import ambil_acak, hitung_soal
 from modules.scoring import hitung_hasil
 
@@ -14,7 +22,6 @@ KATEGORI = {
     "TKP": {"nama": "Tes Karakteristik Pribadi", "ikon": "🤝"},
 }
 
-# CSS mode fokus: sembunyikan header, menu, toolbar, sidebar, dan footer.
 CSS_FOKUS = """
 <style>
 [data-testid="stHeader"],
@@ -29,7 +36,6 @@ footer { display: none !important; }
 
 # ---------- Peringatan saat menutup / refresh tab ----------
 def pengaman_tab(aktif: bool):
-    """Pasang atau lepas peringatan 'Yakin ingin meninggalkan halaman?'."""
     if aktif:
         js = """
         const p = window.parent;
@@ -72,12 +78,20 @@ def keluar_sesi():
     st.session_state.sesi = None
 
 
+def coba_simpan_lagi():
+    st.session_state.sesi["simpan"] = "belum"
+
+
 def format_durasi(detik: float) -> str:
     menit, sisa = divmod(int(detik), 60)
     return f"{menit} mnt {sisa} dtk"
 
 
-# ---------- Timer (fragment: hanya bagian ini yang refresh tiap detik) ----------
+def bersihkan_nama(teks: str) -> str:
+    return " ".join(teks.strip().lower().split())[:30]
+
+
+# ---------- Timer ----------
 @st.fragment(run_every=1)
 def tampilkan_timer():
     sesi = st.session_state.sesi
@@ -89,7 +103,7 @@ def tampilkan_timer():
 
     if sisa <= 0:
         selesaikan(waktu_habis=True)
-        st.rerun()  # muat ulang seluruh halaman -> pindah ke halaman hasil
+        st.rerun()
 
     menit, detik = divmod(int(sisa), 60)
     teks = f"⏱️ Sisa waktu: {menit:02d}:{detik:02d}"
@@ -100,10 +114,26 @@ def tampilkan_timer():
     st.progress(max(sisa / batas, 0.0))
 
 
-# ---------- Halaman beranda ----------
-def halaman_beranda():
-    st.title("📘 Latihan CPNS Harian")
+# ---------- Beranda: tab Latihan ----------
+def form_latihan():
     st.write("Pilih materi, jumlah soal, dan mode latihan.")
+
+    # Nama disimpan di st.session_state.nama supaya tidak hilang saat sesi berjalan.
+    if "nama_input" not in st.session_state:
+        st.session_state.nama_input = st.session_state.get("nama", "")
+    st.text_input(
+        "Nama panggilan (untuk menyimpan riwayat)",
+        key="nama_input",
+        max_chars=30,
+        placeholder="Kosongkan untuk mode tamu",
+        help="Cukup nama panggilan, tanpa password. Jangan pakai data pribadi.",
+    )
+    st.session_state.nama = bersihkan_nama(st.session_state.nama_input)
+
+    if not database_aktif():
+        st.caption("Database belum dikonfigurasi, riwayat tidak akan disimpan.")
+    elif not st.session_state.nama:
+        st.caption("Mode tamu: hasil tidak disimpan.")
 
     kode = st.radio(
         "Materi",
@@ -136,6 +166,7 @@ def halaman_beranda():
             "mode": mode,
             "menit": menit,
             "fokus": fokus,
+            "pengguna": st.session_state.nama,
             "soal": ambil_acak(kode, jumlah),
             "jawaban": {},
             "index": 0,
@@ -143,8 +174,77 @@ def halaman_beranda():
             "waktu_habis": False,
             "mulai": time.time(),
             "durasi": 0,
+            "simpan": "belum",  # belum | ok | gagal | tamu
         }
         st.rerun()
+
+
+# ---------- Beranda: tab Riwayat ----------
+def tab_riwayat():
+    nama = st.session_state.get("nama", "")
+
+    if not database_aktif():
+        st.info("Database belum dikonfigurasi.")
+        return
+    if not nama:
+        st.info("Isi nama panggilan di tab Latihan untuk melihat riwayatmu.")
+        return
+
+    try:
+        riwayat = ambil_riwayat(nama, limit=100)
+        stat = ambil_statistik_subtopik(nama)
+    except Exception:
+        st.error("Gagal terhubung ke database. Coba lagi beberapa saat.")
+        return
+
+    if not riwayat:
+        st.info(f"Belum ada riwayat untuk **{nama}**. Selesaikan satu sesi dulu.")
+        return
+
+    rata = sum(r["benar"] / r["jumlah_soal"] for r in riwayat) / len(riwayat) * 100
+    k1, k2, k3 = st.columns(3)
+    k1.metric("Total sesi", len(riwayat))
+    k2.metric("Rata-rata akurasi", f"{rata:.0f}%")
+    k3.metric("🔥 Streak harian", f"{hitung_streak(riwayat)} hari")
+
+    st.subheader("Akurasi tiap sesi (%)")
+    urut = list(reversed(riwayat))  # lama -> baru
+    st.line_chart({"Akurasi (%)": [round(r["benar"] / r["jumlah_soal"] * 100) for r in urut]})
+
+    st.subheader("Akurasi per subtopik")
+    if stat:
+        df = pd.DataFrame(stat)
+        df["Akurasi (%)"] = (df["benar"] / df["total"] * 100).round()
+        df["Subtopik"] = df["kategori"] + " - " + df["subtopik"]
+        st.bar_chart(df.set_index("Subtopik")[["Akurasi (%)"]])
+        terlemah = df.sort_values("Akurasi (%)").iloc[0]
+        st.warning(f"Paling lemah: **{terlemah['Subtopik']}** ({terlemah['Akurasi (%)']:.0f}%).")
+
+    st.subheader("Sesi terakhir")
+    st.dataframe(
+        [
+            {
+                "Waktu": r["waktu"].strftime("%d-%m-%Y %H:%M"),
+                "Materi": r["kategori"],
+                "Soal": r["jumlah_soal"],
+                "Benar": r["benar"],
+                "Skor": r["skor"],
+                "Durasi": format_durasi(r["durasi_detik"]),
+            }
+            for r in riwayat[:20]
+        ],
+        hide_index=True,
+        use_container_width=True,
+    )
+
+
+def halaman_beranda():
+    st.title("📘 Latihan CPNS Harian")
+    tab1, tab2 = st.tabs(["✏️ Latihan", "📈 Riwayat"])
+    with tab1:
+        form_latihan()
+    with tab2:
+        tab_riwayat()
 
 
 # ---------- Halaman sesi ----------
@@ -221,7 +321,24 @@ def halaman_selesai():
     sesi = st.session_state.sesi
     hasil = hitung_hasil(sesi)
 
+    # Simpan ke database HANYA sekali per sesi (halaman ini dijalankan ulang tiap klik).
+    if sesi["simpan"] == "belum":
+        if sesi["pengguna"] and database_aktif():
+            with st.spinner("Menyimpan hasil..."):
+                ok = simpan_sesi(sesi["pengguna"], sesi, hasil)
+            sesi["simpan"] = "ok" if ok else "gagal"
+        else:
+            sesi["simpan"] = "tamu"
+
     st.title("🎉 Hasil Latihan")
+
+    if sesi["simpan"] == "ok":
+        st.caption(f"✅ Hasil tersimpan untuk **{sesi['pengguna']}**.")
+    elif sesi["simpan"] == "gagal":
+        st.error("Hasil gagal disimpan ke database.")
+        st.button("Coba simpan lagi", on_click=coba_simpan_lagi)
+    else:
+        st.caption("Mode tamu: hasil tidak disimpan.")
 
     if sesi["waktu_habis"]:
         st.warning("⏰ Waktu habis. Sesi diselesaikan otomatis, soal yang belum dijawab bernilai 0.")
@@ -290,6 +407,8 @@ def halaman_selesai():
                     st.write(teks_opsi)
 
             st.info(f"**Pembahasan:** {soal['pembahasan']}")
+            if soal.get("sumber"):
+                st.caption(f"Sumber: {soal['sumber']}")
 
     if tampil == "Hanya yang salah" and hasil["benar"] == hasil["total"]:
         st.success("Tidak ada soal yang salah.")
