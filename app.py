@@ -1,6 +1,7 @@
 import time
 
 import streamlit as st
+import streamlit.components.v1 as components
 
 from modules.loader import ambil_acak, hitung_soal
 from modules.scoring import hitung_hasil
@@ -13,6 +14,40 @@ KATEGORI = {
     "TKP": {"nama": "Tes Karakteristik Pribadi", "ikon": "🤝"},
 }
 
+# CSS mode fokus: sembunyikan header, menu, toolbar, sidebar, dan footer.
+CSS_FOKUS = """
+<style>
+[data-testid="stHeader"],
+[data-testid="stToolbar"],
+[data-testid="stDecoration"],
+[data-testid="stSidebar"],
+[data-testid="stSidebarCollapsedControl"],
+footer { display: none !important; }
+</style>
+"""
+
+
+# ---------- Peringatan saat menutup / refresh tab ----------
+def pengaman_tab(aktif: bool):
+    """Pasang atau lepas peringatan 'Yakin ingin meninggalkan halaman?'."""
+    if aktif:
+        js = """
+        const p = window.parent;
+        if (!p.__cpnsGuard) {
+            p.__cpnsGuard = function (e) { e.preventDefault(); e.returnValue = ''; };
+            p.addEventListener('beforeunload', p.__cpnsGuard);
+        }
+        """
+    else:
+        js = """
+        const p = window.parent;
+        if (p.__cpnsGuard) {
+            p.removeEventListener('beforeunload', p.__cpnsGuard);
+            p.__cpnsGuard = null;
+        }
+        """
+    components.html(f"<script>{js}</script>", height=0)
+
 
 # ---------- Callback ----------
 def pindah(nomor: int):
@@ -23,9 +58,13 @@ def simpan_jawaban(id_soal: str):
     st.session_state.sesi["jawaban"][id_soal] = st.session_state[f"radio_{id_soal}"]
 
 
-def selesaikan():
+def selesaikan(waktu_habis: bool = False):
     sesi = st.session_state.sesi
-    sesi["durasi"] = time.time() - sesi["mulai"]
+    durasi = time.time() - sesi["mulai"]
+    if sesi["menit"]:
+        durasi = min(durasi, sesi["menit"] * 60)
+    sesi["durasi"] = durasi
+    sesi["waktu_habis"] = waktu_habis
     sesi["selesai"] = True
 
 
@@ -36,6 +75,29 @@ def keluar_sesi():
 def format_durasi(detik: float) -> str:
     menit, sisa = divmod(int(detik), 60)
     return f"{menit} mnt {sisa} dtk"
+
+
+# ---------- Timer (fragment: hanya bagian ini yang refresh tiap detik) ----------
+@st.fragment(run_every=1)
+def tampilkan_timer():
+    sesi = st.session_state.sesi
+    if sesi is None or sesi["selesai"]:
+        return
+
+    batas = sesi["menit"] * 60
+    sisa = batas - (time.time() - sesi["mulai"])
+
+    if sisa <= 0:
+        selesaikan(waktu_habis=True)
+        st.rerun()  # muat ulang seluruh halaman -> pindah ke halaman hasil
+
+    menit, detik = divmod(int(sisa), 60)
+    teks = f"⏱️ Sisa waktu: {menit:02d}:{detik:02d}"
+    if sisa <= 60:
+        st.error(teks)
+    else:
+        st.info(teks)
+    st.progress(max(sisa / batas, 0.0))
 
 
 # ---------- Halaman beranda ----------
@@ -60,17 +122,25 @@ def halaman_beranda():
 
     menit = None
     if mode == "Dengan waktu":
-        menit = st.slider("Batas waktu (menit)", min_value=5, max_value=60, value=15, step=5)
+        menit = st.slider("Batas waktu (menit)", min_value=1, max_value=60, value=15, step=1)
+
+    fokus = st.checkbox(
+        "Mode fokus (layar terkunci sampai sesi selesai)",
+        value=True,
+        help="Menyembunyikan menu dan memberi peringatan saat menutup tab.",
+    )
 
     if st.button("Mulai", type="primary", disabled=(tersedia == 0)):
         st.session_state.sesi = {
             "kategori": kode,
             "mode": mode,
             "menit": menit,
+            "fokus": fokus,
             "soal": ambil_acak(kode, jumlah),
             "jawaban": {},
             "index": 0,
             "selesai": False,
+            "waktu_habis": False,
             "mulai": time.time(),
             "durasi": 0,
         }
@@ -88,6 +158,10 @@ def halaman_sesi():
     terjawab = len(jawaban)
 
     st.title(f"Sesi {sesi['kategori']}")
+
+    if sesi["menit"]:
+        tampilkan_timer()
+
     st.progress(terjawab / total, text=f"Terjawab {terjawab} dari {total}")
 
     st.subheader(f"Soal {i + 1} dari {total}")
@@ -149,12 +223,16 @@ def halaman_selesai():
 
     st.title("🎉 Hasil Latihan")
 
-    # Ringkasan angka
+    if sesi["waktu_habis"]:
+        st.warning("⏰ Waktu habis. Sesi diselesaikan otomatis, soal yang belum dijawab bernilai 0.")
+
     k1, k2, k3, k4 = st.columns(4)
     k1.metric("Skor", hasil["skor"])
     k2.metric("Benar", hasil["benar"])
     k3.metric("Salah", hasil["salah"])
     k4.metric("Waktu", format_durasi(sesi["durasi"]))
+    if hasil["kosong"]:
+        st.caption(f"Tidak dijawab: {hasil['kosong']} soal.")
 
     if hasil["ambang"]:
         st.caption(
@@ -162,7 +240,6 @@ def halaman_selesai():
             "Skor sesi pendek tidak bisa dibandingkan langsung dengan ambang tes penuh."
         )
 
-    # Rangkuman per subtopik
     st.subheader("📊 Rangkuman per subtopik")
     baris = []
     for nama, v in hasil["per_subtopik"].items():
@@ -183,7 +260,6 @@ def halaman_selesai():
 
     st.table([{k: v for k, v in b.items() if k != "_persen"} for b in baris])
 
-    # Pembahasan
     st.subheader("📝 Pembahasan")
     tampil = st.radio(
         "Tampilkan",
@@ -197,9 +273,12 @@ def halaman_selesai():
             continue
 
         soal = d["soal"]
-        ikon = "✅" if d["benar"] else "❌"
+        ikon = "✅" if d["benar"] else ("⚪" if d["jawaban"] is None else "❌")
         with st.expander(f"{ikon} Soal {d['nomor']} - {soal['subtopik']}"):
             st.write(soal["pertanyaan"])
+
+            if d["jawaban"] is None:
+                st.warning("Kamu tidak menjawab soal ini.")
 
             for huruf, teks in soal["opsi"].items():
                 teks_opsi = f"**{huruf}.** {teks}"
@@ -212,20 +291,27 @@ def halaman_selesai():
 
             st.info(f"**Pembahasan:** {soal['pembahasan']}")
 
-    if tampil == "Hanya yang salah" and hasil["salah"] == 0:
+    if tampil == "Hanya yang salah" and hasil["benar"] == hasil["total"]:
         st.success("Tidak ada soal yang salah.")
 
     st.divider()
     st.button("Kembali ke beranda", on_click=keluar_sesi, type="primary")
 
 
-# ---------- Router sederhana ----------
+# ---------- Router ----------
 if "sesi" not in st.session_state:
     st.session_state.sesi = None
 
-if st.session_state.sesi is None:
+sesi = st.session_state.sesi
+
+if sesi is None:
+    pengaman_tab(False)
     halaman_beranda()
-elif st.session_state.sesi["selesai"]:
+elif sesi["selesai"]:
+    pengaman_tab(False)
     halaman_selesai()
 else:
+    if sesi["fokus"]:
+        st.markdown(CSS_FOKUS, unsafe_allow_html=True)
+        pengaman_tab(True)
     halaman_sesi()

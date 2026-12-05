@@ -26,7 +26,7 @@ def hitung_hasil(sesi: dict) -> dict:
     for nomor, soal in enumerate(sesi["soal"], start=1):
         jawaban = sesi["jawaban"].get(soal["id"])
         skor = nilai_soal(kategori, soal, jawaban)
-        benar = jawaban == soal.get("kunci")
+        benar = jawaban is not None and jawaban == soal.get("kunci")
         total_skor += skor
 
         detail.append({
@@ -42,10 +42,12 @@ def hitung_hasil(sesi: dict) -> dict:
         sub["benar"] += 1 if benar else 0
 
     jumlah_benar = sum(1 for d in detail if d["benar"])
+    kosong = sum(1 for d in detail if d["jawaban"] is None)
     return {
         "skor": total_skor,
         "benar": jumlah_benar,
-        "salah": len(detail) - jumlah_benar,
+        "salah": len(detail) - jumlah_benar - kosong,
+        "kosong": kosong,
         "total": len(detail),
         "per_subtopik": per_subtopik,
         "detail": detail,
