@@ -40,5 +40,103 @@
     },
     "kunci": "B",
     "pembahasan": "Kedaulatan rakyat diatur dalam Pasal 1 ayat (2) UUD 1945. Ayat (1) mengatur bentuk negara kesatuan berbentuk republik, dan ayat (3) menegaskan Indonesia adalah negara hukum."
+  },
+  {
+    "id": "twk-004",
+    "subtopik": "Pancasila",
+    "pertanyaan": "Lambang sila keempat Pancasila adalah...",
+    "opsi": {
+      "A": "Rantai",
+      "B": "Pohon beringin",
+      "C": "Kepala banteng",
+      "D": "Padi dan kapas",
+      "E": "Bintang"
+    },
+    "kunci": "C",
+    "pembahasan": "Sila keempat (Kerakyatan yang Dipimpin oleh Hikmat Kebijaksanaan dalam Permusyawaratan/Perwakilan) berlambang kepala banteng. Bintang untuk sila pertama, rantai untuk sila kedua, pohon beringin untuk sila ketiga, dan padi dan kapas untuk sila kelima."
+  },
+  {
+    "id": "twk-005",
+    "subtopik": "UUD 1945",
+    "pertanyaan": "Lembaga negara yang berwenang mengubah dan menetapkan Undang-Undang Dasar menurut UUD 1945 adalah...",
+    "opsi": {
+      "A": "Dewan Perwakilan Rakyat",
+      "B": "Dewan Perwakilan Daerah",
+      "C": "Majelis Permusyawaratan Rakyat",
+      "D": "Mahkamah Konstitusi",
+      "E": "Presiden"
+    },
+    "kunci": "C",
+    "pembahasan": "Pasal 3 ayat (1) UUD 1945 menyatakan bahwa MPR berwenang mengubah dan menetapkan Undang-Undang Dasar. DPR berfungsi legislasi, anggaran, dan pengawasan, sedangkan MK menguji undang-undang terhadap UUD."
+  },
+  {
+    "id": "twk-006",
+    "subtopik": "Sejarah",
+    "pertanyaan": "Badan yang mengesahkan UUD 1945 serta memilih Presiden dan Wakil Presiden pada 18 Agustus 1945 adalah...",
+    "opsi": {
+      "A": "BPUPKI",
+      "B": "PPKI",
+      "C": "KNIP",
+      "D": "Dewan Pertimbangan Agung",
+      "E": "Panitia Sembilan"
+    },
+    "kunci": "B",
+    "pembahasan": "Panitia Persiapan Kemerdekaan Indonesia (PPKI) bersidang pada 18 Agustus 1945 untuk mengesahkan UUD 1945 dan memilih Soekarno dan Mohammad Hatta sebagai Presiden dan Wakil Presiden. BPUPKI bertugas menyusun rancangan dasar negara pada tahap sebelumnya."
+  },
+  {
+    "id": "twk-007",
+    "subtopik": "NKRI",
+    "pertanyaan": "Isi pokok Deklarasi Djuanda 1957 adalah...",
+    "opsi": {
+      "A": "Indonesia memiliki Zona Ekonomi Eksklusif sejauh 200 mil laut",
+      "B": "Laut di antara pulau-pulau Indonesia merupakan bagian dari wilayah kedaulatan NKRI",
+      "C": "Indonesia menyatakan kemerdekaannya",
+      "D": "Pembentukan organisasi kerja sama negara Asia Tenggara",
+      "E": "Penetapan batas landas kontinen dengan negara tetangga"
+    },
+    "kunci": "B",
+    "pembahasan": "Deklarasi Djuanda (13 Desember 1957) menyatakan bahwa laut di antara dan di dalam kepulauan Indonesia adalah satu kesatuan wilayah. Deklarasi ini menjadi dasar konsep Negara Kepulauan yang kemudian diakui dalam hukum laut internasional."
+  },
+  {
+    "id": "twk-008",
+    "subtopik": "Bhinneka Tunggal Ika",
+    "pertanyaan": "Semboyan Bhinneka Tunggal Ika diambil dari kitab Sutasoma karangan...",
+    "opsi": {
+      "A": "Mpu Prapanca",
+      "B": "Mpu Tantular",
+      "C": "Mpu Sindok",
+      "D": "Mpu Gandring",
+      "E": "Mpu Kanwa"
+    },
+    "kunci": "B",
+    "pembahasan": "Kitab Sutasoma ditulis oleh Mpu Tantular pada masa Majapahit. Mpu Prapanca menulis Negarakertagama, dan Mpu Kanwa menulis Arjunawiwaha."
+  },
+  {
+    "id": "twk-009",
+    "subtopik": "Bahasa Indonesia",
+    "pertanyaan": "Kedudukan Bahasa Indonesia sebagai bahasa negara diatur dalam UUD 1945 pasal...",
+    "opsi": {
+      "A": "Pasal 35",
+      "B": "Pasal 36",
+      "C": "Pasal 36A",
+      "D": "Pasal 36B",
+      "E": "Pasal 37"
+    },
+    "kunci": "B",
+    "pembahasan": "Pasal 36 UUD 1945 menyatakan bahwa bahasa negara ialah Bahasa Indonesia. Pasal 35 mengatur bendera, Pasal 36A lambang negara, Pasal 36B lagu kebangsaan, dan Pasal 37 tentang perubahan UUD."
+  },
+  {
+    "id": "twk-010",
+    "subtopik": "Pilar Negara",
+    "pertanyaan": "Berikut ini yang BUKAN termasuk empat pilar kebangsaan adalah...",
+    "opsi": {
+      "A": "Pancasila",
+      "B": "UUD Negara Republik Indonesia Tahun 1945",
+      "C": "Negara Kesatuan Republik Indonesia",
+      "D": "Bhinneka Tunggal Ika",
+      "E": "Proklamasi 17 Agustus 1945"
+    },
+    "kunci": "E",
+    "pembahasan": "Empat pilar kebangsaan adalah Pancasila, UUD NRI 1945, NKRI, dan Bhinneka Tunggal Ika. Proklamasi adalah peristiwa bersejarah yang menjadi dasar berdirinya negara, tetapi tidak termasuk empat pilar."
   }
 ]
