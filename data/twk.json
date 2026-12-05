@@ -138,5 +138,171 @@
     },
     "kunci": "E",
     "pembahasan": "Empat pilar kebangsaan adalah Pancasila, UUD NRI 1945, NKRI, dan Bhinneka Tunggal Ika. Proklamasi adalah peristiwa bersejarah yang menjadi dasar berdirinya negara, tetapi tidak termasuk empat pilar."
+  },
+    {
+    "id": "twk-011",
+    "subtopik": "Pancasila",
+    "pertanyaan": "Rumusan dasar negara Pancasila tercantum dalam Pembukaan UUD 1945 pada alinea ke...",
+    "opsi": {
+      "A": "Pertama",
+      "B": "Kedua",
+      "C": "Ketiga",
+      "D": "Keempat",
+      "E": "Kelima"
+    },
+    "kunci": "D",
+    "pembahasan": "Pembukaan UUD 1945 terdiri atas empat alinea. Rumusan Pancasila sebagai dasar negara terdapat pada alinea keempat, bersama tujuan negara dan bentuk pemerintahan. Tidak ada alinea kelima.",
+    "sumber": "Pembukaan UUD 1945 alinea keempat"
+  },
+  {
+    "id": "twk-012",
+    "subtopik": "UUD 1945",
+    "pertanyaan": "Jaminan negara terhadap kemerdekaan tiap penduduk untuk memeluk agama dan beribadat menurut agamanya diatur dalam...",
+    "opsi": {
+      "A": "Pasal 27 ayat (1)",
+      "B": "Pasal 28 ayat (1)",
+      "C": "Pasal 29 ayat (1)",
+      "D": "Pasal 29 ayat (2)",
+      "E": "Pasal 30 ayat (1)"
+    },
+    "kunci": "D",
+    "pembahasan": "Pasal 29 ayat (2) UUD 1945 menjamin kemerdekaan tiap penduduk untuk memeluk agamanya dan beribadat menurut agama dan kepercayaannya. Pasal 29 ayat (1) menyatakan negara berdasar atas Ketuhanan Yang Maha Esa.",
+    "sumber": "UUD 1945 Pasal 29 ayat (1) dan (2)"
+  },
+  {
+    "id": "twk-013",
+    "subtopik": "Sejarah",
+    "pertanyaan": "Pengakuan kedaulatan Indonesia oleh Belanda sebagai hasil Konferensi Meja Bundar dilakukan pada...",
+    "opsi": {
+      "A": "17 Agustus 1945",
+      "B": "18 Agustus 1945",
+      "C": "27 Desember 1949",
+      "D": "17 Agustus 1950",
+      "E": "5 Juli 1959"
+    },
+    "kunci": "C",
+    "pembahasan": "Konferensi Meja Bundar di Den Haag menghasilkan penyerahan kedaulatan dari Belanda kepada Republik Indonesia Serikat pada 27 Desember 1949. 17 Agustus 1950 adalah kembalinya Indonesia ke bentuk negara kesatuan, dan 5 Juli 1959 adalah tanggal Dekret Presiden.",
+    "sumber": "Materi sejarah Indonesia: Konferensi Meja Bundar 1949"
+  },
+  {
+    "id": "twk-014",
+    "subtopik": "Integritas Nasional",
+    "pertanyaan": "Menurut UUD 1945, bumi, air, dan kekayaan alam yang terkandung di dalamnya dikuasai oleh negara dan dipergunakan untuk...",
+    "opsi": {
+      "A": "Sebesar-besar kemakmuran rakyat",
+      "B": "Kepentingan pemerintah pusat",
+      "C": "Kemajuan investor dalam negeri",
+      "D": "Kepentingan generasi saat ini saja",
+      "E": "Kebutuhan anggaran negara"
+    },
+    "kunci": "A",
+    "pembahasan": "Pasal 33 ayat (3) UUD 1945 menyatakan bahwa bumi, air, dan kekayaan alam yang terkandung di dalamnya dikuasai oleh negara dan dipergunakan untuk sebesar-besar kemakmuran rakyat.",
+    "sumber": "UUD 1945 Pasal 33 ayat (3)"
+  },
+  {
+    "id": "twk-015",
+    "subtopik": "UUD 1945",
+    "pertanyaan": "Menurut Pasal 7 UUD 1945, Presiden dan Wakil Presiden memegang jabatan selama...",
+    "opsi": {
+      "A": "Empat tahun dan dapat dipilih kembali tanpa batas",
+      "B": "Lima tahun dan dapat dipilih kembali hanya untuk satu kali masa jabatan",
+      "C": "Lima tahun dan tidak dapat dipilih kembali",
+      "D": "Enam tahun dan dapat dipilih kembali satu kali",
+      "E": "Lima tahun dan dapat dipilih kembali dua kali masa jabatan"
+    },
+    "kunci": "B",
+    "pembahasan": "Pasal 7 UUD 1945 hasil perubahan menyatakan Presiden dan Wakil Presiden memegang jabatan selama lima tahun dan sesudahnya dapat dipilih kembali dalam jabatan yang sama, hanya untuk satu kali masa jabatan.",
+    "sumber": "UUD 1945 Pasal 7"
+  },
+  {
+    "id": "twk-016",
+    "subtopik": "Sejarah",
+    "pertanyaan": "Pencipta lagu kebangsaan Indonesia Raya, yang pertama kali diperdengarkan pada Kongres Pemuda II tahun 1928, adalah...",
+    "opsi": {
+      "A": "Ismail Marzuki",
+      "B": "W.R. Supratman",
+      "C": "Kusbini",
+      "D": "C. Simanjuntak",
+      "E": "H. Mutahar"
+    },
+    "kunci": "B",
+    "pembahasan": "Indonesia Raya diciptakan oleh Wage Rudolf Supratman dan pertama kali diperdengarkan pada Kongres Pemuda II, 28 Oktober 1928. Ismail Marzuki dikenal dengan lagu-lagu perjuangan, dan H. Mutahar menciptakan Hymne Syukur dan Mars Hari Merdeka.",
+    "sumber": "Materi sejarah Indonesia: Kongres Pemuda II 1928"
+  },
+  {
+    "id": "twk-017",
+    "subtopik": "UUD 1945",
+    "pertanyaan": "Berdasarkan Pasal 1 ayat (2) UUD 1945 setelah perubahan, kedaulatan berada di tangan rakyat dan dilaksanakan menurut...",
+    "opsi": {
+      "A": "Keputusan Presiden",
+      "B": "Ketetapan Majelis Permusyawaratan Rakyat",
+      "C": "Undang-Undang Dasar",
+      "D": "Undang-Undang yang berlaku",
+      "E": "Kebijakan pemerintah pusat"
+    },
+    "kunci": "C",
+    "pembahasan": "Jawaban C benar karena Pasal 1 ayat (2) UUD 1945 menegaskan bahwa kedaulatan berada di tangan rakyat dan dilaksanakan menurut Undang-Undang Dasar. Artinya, pelaksanaan kedaulatan rakyat harus berlandaskan konstitusi.\n\nA salah karena Keputusan Presiden bukan dasar utama pelaksanaan kedaulatan rakyat.\nB salah karena setelah perubahan UUD 1945, pelaksanaan kedaulatan tidak lagi dirumuskan berdasarkan ketetapan MPR.\nD salah karena undang-undang merupakan peraturan di bawah UUD 1945 sehingga tidak menjadi dasar konstitusional utama dalam rumusan pasal tersebut.\nE salah karena kebijakan pemerintah pusat bukan landasan pelaksanaan kedaulatan rakyat sebagaimana diatur dalam konstitusi.",
+    "sumber": "UUD Negara Republik Indonesia Tahun 1945, Pasal 1 ayat (2)."
+  },
+  {
+    "id": "twk-018",
+    "subtopik": "UUD 1945",
+    "pertanyaan": "Menurut Pasal 27 ayat (1) UUD 1945, seluruh warga negara memiliki kedudukan yang sama di dalam hukum dan pemerintahan serta wajib menjunjung hukum dan pemerintahan tersebut dengan tidak ada kecualinya. Prinsip konstitusional yang tercermin dalam ketentuan tersebut adalah...",
+    "opsi": {
+      "A": "Supremasi kekuasaan eksekutif",
+      "B": "Persamaan kedudukan di hadapan hukum",
+      "C": "Kekuasaan tertinggi berada di tangan lembaga legislatif",
+      "D": "Hak istimewa bagi pejabat negara",
+      "E": "Pembatasan hak hukum berdasarkan status sosial"
+    },
+    "kunci": "B",
+    "pembahasan": "Jawaban B benar karena Pasal 27 ayat (1) UUD 1945 mengandung prinsip equality before the law, yaitu setiap warga negara memiliki kedudukan yang sama di hadapan hukum dan pemerintahan tanpa pengecualian.\n\nA salah karena pasal tersebut tidak memberikan supremasi kepada kekuasaan eksekutif.\nC salah karena pasal tersebut tidak membahas kedudukan tertinggi lembaga legislatif.\nD salah karena tidak terdapat ketentuan yang memberikan hak istimewa hukum kepada pejabat negara.\nE salah karena justru bertentangan dengan prinsip persamaan kedudukan di hadapan hukum.",
+    "sumber": "UUD Negara Republik Indonesia Tahun 1945, Pasal 27 ayat (1)."
+  },
+  {
+    "id": "twk-019",
+    "subtopik": "UUD 1945",
+    "pertanyaan": "Dalam sistem ketatanegaraan Indonesia, Presiden memiliki kewenangan untuk mengajukan rancangan undang-undang kepada DPR. Namun, setiap rancangan undang-undang dibahas oleh DPR dan Presiden untuk mendapatkan persetujuan bersama. Ketentuan ini diatur dalam...",
+    "opsi": {
+      "A": "Pasal 4 ayat (1) UUD 1945",
+      "B": "Pasal 5 ayat (1) UUD 1945",
+      "C": "Pasal 6A ayat (1) UUD 1945",
+      "D": "Pasal 20 ayat (2) UUD 1945",
+      "E": "Pasal 22 ayat (1) UUD 1945"
+    },
+    "kunci": "D",
+    "pembahasan": "Jawaban D benar karena Pasal 20 ayat (2) UUD 1945 menyatakan bahwa setiap rancangan undang-undang dibahas oleh DPR dan Presiden untuk mendapatkan persetujuan bersama.\n\nA salah karena Pasal 4 ayat (1) mengatur kekuasaan pemerintahan negara yang dipegang oleh Presiden menurut UUD.\nB salah karena Pasal 5 ayat (1) mengatur hak Presiden untuk mengajukan rancangan undang-undang kepada DPR.\nC salah karena Pasal 6A ayat (1) mengatur pemilihan Presiden dan Wakil Presiden secara langsung oleh rakyat.\nE salah karena Pasal 22 ayat (1) mengatur kewenangan Presiden menetapkan peraturan pemerintah pengganti undang-undang dalam hal ihwal kegentingan yang memaksa.",
+    "sumber": "UUD Negara Republik Indonesia Tahun 1945, Pasal 5 ayat (1) dan Pasal 20 ayat (2)."
+  },
+  {
+    "id": "twk-020",
+    "subtopik": "UUD 1945",
+    "pertanyaan": "Seorang warga negara mengalami diskriminasi karena latar belakang sosialnya dan tidak memperoleh perlindungan hukum yang setara. Jika merujuk pada UUD 1945, ketentuan yang secara khusus menjamin hak setiap orang atas pengakuan, jaminan, perlindungan, dan kepastian hukum yang adil adalah...",
+    "opsi": {
+      "A": "Pasal 28A",
+      "B": "Pasal 28B ayat (1)",
+      "C": "Pasal 28D ayat (1)",
+      "D": "Pasal 29 ayat (2)",
+      "E": "Pasal 31 ayat (1)"
+    },
+    "kunci": "C",
+    "pembahasan": "Jawaban C benar karena Pasal 28D ayat (1) UUD 1945 menjamin hak setiap orang atas pengakuan, jaminan, perlindungan, dan kepastian hukum yang adil serta perlakuan yang sama di hadapan hukum.\n\nA salah karena Pasal 28A mengatur hak untuk hidup dan mempertahankan kehidupan.\nB salah karena Pasal 28B ayat (1) mengatur hak membentuk keluarga dan melanjutkan keturunan melalui perkawinan yang sah.\nD salah karena Pasal 29 ayat (2) menjamin kemerdekaan tiap-tiap penduduk untuk memeluk agama dan beribadat menurut agama serta kepercayaannya.\nE salah karena Pasal 31 ayat (1) mengatur hak setiap warga negara untuk mendapatkan pendidikan.",
+    "sumber": "UUD Negara Republik Indonesia Tahun 1945, Pasal 28D ayat (1), Pasal 28A, Pasal 28B ayat (1), Pasal 29 ayat (2), dan Pasal 31 ayat (1)."
+  },
+  {
+    "id": "twk-021",
+    "subtopik": "UUD 1945",
+    "pertanyaan": "Dalam proses perubahan UUD 1945, terdapat ketentuan bahwa bentuk Negara Kesatuan Republik Indonesia tidak dapat dilakukan perubahan. Ketentuan tersebut menunjukkan bahwa...",
+    "opsi": {
+      "A": "Seluruh isi UUD 1945 tidak dapat diubah dalam keadaan apa pun",
+      "B": "MPR memiliki kewenangan mengubah bentuk negara melalui referendum",
+      "C": "Bentuk negara Indonesia merupakan ketentuan konstitusional yang tidak dapat diubah melalui mekanisme amendemen",
+      "D": "Presiden memiliki kewenangan menentukan perubahan bentuk negara",
+      "E": "Bentuk negara dapat diubah apabila disetujui oleh DPR dan Presiden"
+    },
+    "kunci": "C",
+    "pembahasan": "Jawaban C benar karena Pasal 37 ayat (5) UUD 1945 secara tegas menyatakan bahwa khusus mengenai bentuk Negara Kesatuan Republik Indonesia tidak dapat dilakukan perubahan. Ketentuan ini merupakan salah satu prinsip fundamental yang dipertahankan dalam proses amendemen konstitusi.\n\nA salah karena UUD 1945 dapat diubah melalui mekanisme yang diatur dalam Pasal 37, kecuali ketentuan khusus mengenai bentuk NKRI.\nB salah karena MPR tidak memiliki kewenangan mengubah bentuk NKRI, termasuk melalui referendum.\nD salah karena Presiden tidak mempunyai kewenangan untuk mengubah bentuk negara.\nE salah karena persetujuan DPR dan Presiden bukan mekanisme perubahan UUD 1945. Perubahan UUD merupakan kewenangan MPR dengan persyaratan konstitusional tertentu.",
+    "sumber": "UUD Negara Republik Indonesia Tahun 1945, Pasal 37 ayat (1), ayat (2), ayat (3), ayat (4), dan ayat (5); Pasal 3 ayat (1)."
   }
 ]
+
