@@ -8,15 +8,20 @@ WIB = timezone(timedelta(hours=7))
 
 
 def database_aktif() -> bool:
-    """True kalau secrets Neon sudah diisi."""
     try:
-        return bool(st.secrets["neon"]["url"])
+        return bool(st.secrets["db"]["url"])
     except Exception:
         return False
 
 
 def _koneksi():
-    return psycopg.connect(st.secrets["neon"]["url"], connect_timeout=15)
+    # prepare_threshold=None: mematikan prepared statements supaya aman dipakai
+    # lewat pooler Supabase (wajib untuk transaction mode, tidak merugikan di session mode).
+    return psycopg.connect(
+        st.secrets["db"]["url"],
+        connect_timeout=15,
+        prepare_threshold=None,
+    )
 
 
 def simpan_sesi(pengguna: str, sesi: dict, hasil: dict) -> bool:
