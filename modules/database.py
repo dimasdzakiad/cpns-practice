@@ -5,6 +5,7 @@ import streamlit as st
 from psycopg.rows import dict_row
 
 WIB = timezone(timedelta(hours=7))
+TTL = 120  # detik
 
 
 def database_aktif() -> bool:
@@ -15,8 +16,6 @@ def database_aktif() -> bool:
 
 
 def _koneksi():
-    # prepare_threshold=None: mematikan prepared statements supaya aman dipakai
-    # lewat pooler Supabase (wajib untuk transaction mode, tidak merugikan di session mode).
     return psycopg.connect(
         st.secrets["db"]["url"],
         connect_timeout=15,
@@ -25,7 +24,6 @@ def _koneksi():
 
 
 def simpan_sesi(pengguna: str, sesi: dict, hasil: dict) -> bool:
-    """Simpan ringkasan sesi dan detail jawaban. Return True kalau berhasil."""
     try:
         with _koneksi() as conn:
             with conn.cursor() as cur:
@@ -43,7 +41,6 @@ def simpan_sesi(pengguna: str, sesi: dict, hasil: dict) -> bool:
                     ),
                 )
                 sesi_id = cur.fetchone()[0]
-
                 cur.executemany(
                     """
                     INSERT INTO jawaban_detail
@@ -58,13 +55,14 @@ def simpan_sesi(pengguna: str, sesi: dict, hasil: dict) -> bool:
                         for d in hasil["detail"]
                     ],
                 )
-        return True  # blok `with` otomatis commit
+        st.cache_data.clear()
+        return True
     except Exception:
         return False
 
 
-def ambil_riwayat(pengguna: str, limit: int = 100) -> list[dict]:
-    """Sesi terbaru lebih dulu. Waktu sudah diubah ke WIB."""
+@st.cache_data(ttl=TTL, show_spinner=False)
+def ambil_riwayat(pengguna: str, limit: int = 50) -> list[dict]:
     with _koneksi() as conn:
         with conn.cursor(row_factory=dict_row) as cur:
             cur.execute(
@@ -84,6 +82,7 @@ def ambil_riwayat(pengguna: str, limit: int = 100) -> list[dict]:
     return baris
 
 
+@st.cache_data(ttl=TTL, show_spinner=False)
 def ambil_statistik_subtopik(pengguna: str) -> list[dict]:
     with _koneksi() as conn:
         with conn.cursor(row_factory=dict_row) as cur:
@@ -106,9 +105,75 @@ def ambil_statistik_subtopik(pengguna: str) -> list[dict]:
     return baris
 
 
-def hitung_streak(riwayat: list[dict]) -> int:
-    """Jumlah hari berturut-turut berlatih (hari ini atau kemarin sebagai titik awal)."""
-    hari = {r["waktu"].date() for r in riwayat}
+@st.cache_data(ttl=TTL, show_spinner=False)
+def ambil_aktivitas_harian(pengguna: str, hari: int = 365) -> list[dict]:
+    with _koneksi() as conn:
+        with conn.cursor(row_factory=dict_row) as cur:
+            cur.execute(
+                """
+                SELECT (waktu AT TIME ZONE 'Asia/Jakarta')::date AS hari,
+                       COUNT(*) AS sesi,
+                       SUM(jumlah_soal) AS soal,
+                       SUM(benar) AS benar
+                FROM hasil_sesi
+                WHERE pengguna = %s AND waktu >= now() - make_interval(days => %s)
+                GROUP BY 1
+                ORDER BY 1
+                """,
+                (pengguna, hari),
+            )
+            baris = cur.fetchall()
+    for b in baris:
+        b["sesi"], b["soal"], b["benar"] = int(b["sesi"]), int(b["soal"]), int(b["benar"])
+    return baris
+
+
+@st.cache_data(ttl=TTL, show_spinner=False)
+def ambil_id_dikerjakan(pengguna: str, kategori: str) -> list[str]:
+    with _koneksi() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT DISTINCT id_soal FROM jawaban_detail WHERE pengguna = %s AND kategori = %s",
+                (pengguna, kategori),
+            )
+            return [r[0] for r in cur.fetchall()]
+
+
+@st.cache_data(ttl=TTL, show_spinner=False)
+def ambil_id_salah(pengguna: str, kategori: str) -> list[str]:
+    with _koneksi() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT id_soal FROM (
+                    SELECT DISTINCT ON (id_soal) id_soal, benar
+                    FROM jawaban_detail
+                    WHERE pengguna = %s AND kategori = %s
+                    ORDER BY id_soal, id DESC
+                ) t
+                WHERE benar = false
+                """,
+                (pengguna, kategori),
+            )
+            return [r[0] for r in cur.fetchall()]
+
+
+@st.cache_data(ttl=TTL, show_spinner=False)
+def ambil_cakupan(pengguna: str) -> dict:
+    with _koneksi() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT kategori, COUNT(DISTINCT id_soal)
+                FROM jawaban_detail WHERE pengguna = %s GROUP BY kategori
+                """,
+                (pengguna,),
+            )
+            return {k: int(n) for k, n in cur.fetchall()}
+
+
+def hitung_streak(aktivitas: list[dict]) -> int:
+    hari = {a["hari"] for a in aktivitas}
     if not hari:
         return 0
     sekarang = datetime.now(WIB).date()
