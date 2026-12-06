@@ -5,18 +5,6 @@ import streamlit as st
 
 from modules import ui
 from modules.browser import jalankan_js
-from modules.auth import (
-    auth_aktif,
-    daftar,
-    diagnosa,
-    email_pengguna,
-    id_pengguna,
-    keluar,
-    masuk,
-    pengguna,
-    pulihkan_sesi,
-    sinkron_cookie,
-)
 from modules.database import (
     WIB,
     ambil_aktivitas_harian,
@@ -27,6 +15,7 @@ from modules.database import (
     ambil_statistik_subtopik,
     database_aktif,
     hitung_streak,
+    uji_koneksi,
     simpan_sesi,
 )
 from modules.loader import ambil_acak, ambil_berdasarkan_id, hitung_soal
@@ -44,6 +33,8 @@ JENIS = {
     "acak": "🔀 Acak dari semua soal",
     "salah": "🔁 Ulang soal yang pernah salah",
 }
+# Tanpa login: semua data disimpan atas satu identitas tetap (dipakai bersama).
+PENGGUNA = "pengguna-umum"
 TARGET_HARIAN = 10
 
 CSS_FOKUS = """
@@ -81,7 +72,7 @@ def buat_sesi(kode, soal, mode, menit, fokus, catatan=""):
         "mode": mode,
         "menit": menit,
         "fokus": fokus,
-        "pengguna": id_pengguna(),
+        "pengguna": PENGGUNA,
         "soal": soal,
         "jawaban": {},
         "index": 0,
@@ -95,15 +86,15 @@ def buat_sesi(kode, soal, mode, menit, fokus, catatan=""):
 
 
 def mulai_sesi(kode, jumlah, mode, menit, fokus, jenis):
-    uid = id_pengguna()
+    uid = PENGGUNA
     catatan = ""
     try:
-        if jenis == "salah" and uid:
+        if jenis == "salah":
             soal = ambil_berdasarkan_id(kode, ambil_id_salah(uid, kode), jumlah)
             if not soal:
                 st.warning("Belum ada soal salah yang perlu diulang.")
                 return
-        elif jenis == "baru" and uid:
+        elif jenis == "baru":
             sudah = set(ambil_id_dikerjakan(uid, kode))
             soal, baru = ambil_acak(kode, jumlah, sudah)
             if baru < len(soal):
@@ -180,70 +171,21 @@ def tampilkan_timer():
     st.progress(max(sisa / batas, 0.0))
 
 
-# ---------- Bar atas + form login ----------
+def galat_db():
+    """Tampilkan error database beserta penyebabnya."""
+    st.error("Gagal terhubung ke database.")
+    for status, pesan in uji_koneksi():
+        (st.success if status == "ok" else st.error)(pesan)
+
+
+# ---------- Bar atas ----------
 def bar_atas():
-    kiri, kanan = st.columns([3, 1], vertical_alignment="center")
-    kiri.markdown(ui.brand(email_pengguna()), unsafe_allow_html=True)
-    if pengguna():
-        kanan.button("Keluar", on_click=keluar, key="btn_keluar", width="stretch")
-
-
-def form_auth():
-    tab_masuk, tab_daftar = st.tabs(["Masuk", "Daftar"])
-
-    with tab_masuk:
-        with st.form("form_masuk"):
-            email = st.text_input("Email", key="masuk_email")
-            sandi = st.text_input("Password", type="password", key="masuk_sandi")
-            kirim = st.form_submit_button("Masuk", type="primary", width="stretch")
-        if kirim:
-            ok, pesan = masuk(email, sandi)
-            if ok:
-                st.rerun()
-            st.error(pesan)
-
-    with tab_daftar:
-        with st.form("form_daftar"):
-            email = st.text_input("Email", key="daftar_email")
-            sandi = st.text_input("Password (minimal 8 karakter)", type="password", key="daftar_sandi")
-            kirim = st.form_submit_button("Buat akun", type="primary", width="stretch")
-        if kirim:
-            status, pesan = daftar(email, sandi)
-            if status == "masuk":
-                st.rerun()
-            elif status == "cek_email":
-                st.success(pesan)
-            else:
-                st.error(pesan)
+    st.markdown(ui.brand(), unsafe_allow_html=True)
 
 
 # ---------- Tab Dashboard ----------
-def halaman_login():
-    st.markdown(ui.brand(), unsafe_allow_html=True)
-    st.markdown(
-        ui.hero("Latihan SKD CPNS", "Masuk untuk mulai berlatih dan menyimpan progresmu."),
-        unsafe_allow_html=True,
-    )
-    with st.container(border=True):
-        st.markdown(ui.judul("Masuk atau buat akun"), unsafe_allow_html=True)
-        form_auth()
-    st.markdown(ui.fitur_landing(), unsafe_allow_html=True)
-
-    with st.expander("Gagal masuk atau daftar? Cek konfigurasi"):
-        if st.button("Jalankan diagnosa", key="btn_diagnosa"):
-            for status, pesan in diagnosa():
-                if status == "ok":
-                    st.success(pesan)
-                elif status == "info":
-                    st.info(pesan)
-                else:
-                    st.error(pesan)
-
 def tab_dashboard():
-    uid = id_pengguna()
-    if not uid:
-        st.info("Login belum dikonfigurasi, jadi dashboard tidak tersedia. Kamu bisa berlatih di tab Latihan.")
-        return
+    uid = PENGGUNA
     if not database_aktif():
         st.info("Database belum dikonfigurasi.")
         return
@@ -253,7 +195,7 @@ def tab_dashboard():
         stat = ambil_statistik_subtopik(uid)
         cakupan = ambil_cakupan(uid)
     except Exception:
-        st.error("Gagal terhubung ke database. Coba lagi beberapa saat.")
+        galat_db()
         return
 
     hari_ini = datetime.now(WIB).date()
@@ -263,11 +205,10 @@ def tab_dashboard():
     akurasi = total_benar / total_soal * 100 if total_soal else 0
     streak = hitung_streak(aktivitas)
     soal_hari_ini = sum(a["soal"] for a in aktivitas if a["hari"] == hari_ini)
-    nama = email_pengguna().split("@")[0]
 
     st.markdown(
         ui.hero(
-            f"Halo, {nama} 👋",
+            "Halo, Pelajar 👋",
             "Konsisten sedikit tiap hari lebih ampuh daripada maraton semalam.",
             chip=f"🔥 {streak} hari beruntun",
         ),
@@ -333,7 +274,7 @@ def tab_dashboard():
 
 # ---------- Tab Latihan ----------
 def form_latihan():
-    uid = id_pengguna()
+    uid = PENGGUNA
 
     kode = st.radio(
         "Materi",
@@ -347,10 +288,10 @@ def form_latihan():
     else:
         st.caption(f"Tersedia {tersedia} soal.")
 
-    opsi_jenis = list(JENIS.keys()) if uid and database_aktif() else ["acak"]
+    opsi_jenis = list(JENIS.keys()) if database_aktif() else ["acak"]
     jenis = st.radio("Jenis soal", opsi_jenis, format_func=lambda j: JENIS[j])
-    if not uid:
-        st.caption("Masuk dulu untuk membuka jenis soal baru dan ulang soal salah.")
+    if not database_aktif():
+        st.caption("Database belum dikonfigurasi: jenis soal baru dan ulang soal salah tidak tersedia.")
 
     n_salah = None
     if jenis == "salah":
@@ -384,10 +325,7 @@ def form_latihan():
 
 # ---------- Tab Riwayat ----------
 def tab_riwayat():
-    uid = id_pengguna()
-    if not uid:
-        st.info("Masuk untuk melihat riwayatmu.")
-        return
+    uid = PENGGUNA
     if not database_aktif():
         st.info("Database belum dikonfigurasi.")
         return
@@ -395,7 +333,7 @@ def tab_riwayat():
     try:
         riwayat = ambil_riwayat(uid, limit=50)
     except Exception:
-        st.error("Gagal terhubung ke database. Coba lagi beberapa saat.")
+        galat_db()
         return
 
     if not riwayat:
@@ -512,7 +450,7 @@ def halaman_selesai():
     hasil = hitung_hasil(sesi)
 
     if sesi["simpan"] == "belum":
-        if sesi["pengguna"] and database_aktif():
+        if database_aktif():
             with st.spinner("Menyimpan hasil..."):
                 ok = simpan_sesi(sesi["pengguna"], sesi, hasil)
             sesi["simpan"] = "ok" if ok else "gagal"
@@ -522,12 +460,12 @@ def halaman_selesai():
     st.title("🎉 Hasil Latihan")
 
     if sesi["simpan"] == "ok":
-        st.caption("✅ Hasil tersimpan ke akunmu.")
+        st.caption("✅ Hasil tersimpan.")
     elif sesi["simpan"] == "gagal":
         st.error("Hasil gagal disimpan ke database.")
         st.button("Coba simpan lagi", on_click=coba_simpan_lagi)
     else:
-        st.caption("Mode tamu: hasil tidak disimpan.")
+        st.caption("Database belum dikonfigurasi: hasil tidak disimpan.")
 
     if sesi["waktu_habis"]:
         st.warning("⏰ Waktu habis. Sesi diselesaikan otomatis, soal yang belum dijawab bernilai 0.")
@@ -619,19 +557,11 @@ def halaman_selesai():
 if "sesi" not in st.session_state:
     st.session_state.sesi = None
 
-pulihkan_sesi()   # login otomatis dari cookie (kalau ada)
-sinkron_cookie()  # tulis/hapus cookie sesuai permintaan
 st.markdown(ui.css(), unsafe_allow_html=True)  # tema gelap untuk semua halaman
 
-perlu_login = auth_aktif() and not pengguna()
 sesi = st.session_state.sesi
 
-if perlu_login:
-    # Belum login -> hanya halaman login. Sesi yang masih tersisa dibuang.
-    st.session_state.sesi = None
-    pengaman_tab(False)
-    halaman_login()
-elif sesi is None:
+if sesi is None:
     pengaman_tab(False)
     halaman_beranda()
 elif sesi["selesai"]:
